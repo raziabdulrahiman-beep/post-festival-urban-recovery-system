@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post-Festival Urban Recovery</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand-mark">UR</div>
+    <div class="brand">
+        <h1>Urban Recovery</h1>
+        <p>POST-EVENT MONITORING</p>
+    </div>
+
+    <nav>
+        <a class="active" href="#overview">◫ &nbsp; City overview</a>
+        <a href="#zones">▦ &nbsp; Recovery zones</a>
+        <a href="#sensors">🌊 &nbsp; Sensor monitoring</a>
+        <a href="#method">◉ &nbsp; Priority method</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <span class="pulse"></span>
+        <div>
+            <b>Demo system online</b>
+            <small>Sensor data monitoring</small>
+        </div>
+    </div>
+</aside>
+
+<main class="main" id="overview">
+
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">CITY OPERATIONS / RECOVERY</p>
+            <h2>Post-Festival Urban Recovery System</h2>
+            <p class="subtitle">
+                Monitor local zones and decide where cleanup teams should go first.
+            </p>
+        </div>
+
+        <div class="top-actions">
+            <span class="demo-pill">
+                <span class="pulse"></span> SENSOR MONITORING
+            </span>
+            <button id="refreshBtn">↻ Refresh data</button>
+        </div>
+    </header>
+
+    <section class="stats">
+        <article class="stat-card">
+            <div class="stat-label">MONITORED ZONES</div>
+            <div class="stat-value" id="zoneCount">—</div>
+            <div class="stat-foot">Across the demo city</div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-label">CRITICAL ZONES</div>
+            <div class="stat-value critical-text" id="criticalCount">—</div>
+            <div class="stat-foot">Score 70 and above</div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-label">AVERAGE PRIORITY</div>
+            <div class="stat-value" id="averageScore">—</div>
+            <div class="stat-foot">Weighted score out of 100</div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-label">LAST UPDATED</div>
+            <div class="stat-value time-value" id="lastUpdated">—</div>
+            <div class="stat-foot">Local laptop time</div>
+        </article>
+    </section>
+
+    <section class="content-grid">
+
+        <article class="panel map-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">LIVE ZONE VIEW</p>
+                    <h3>Smart city map</h3>
+                </div>
+
+                <div class="legend">
+                    <span><i class="dot low"></i> Low</span>
+                    <span><i class="dot moderate"></i> Moderate</span>
+                    <span><i class="dot critical"></i> Critical</span>
+                </div>
+            </div>
+
+            <div class="city-map" id="cityMap">
+                <div class="road road-horizontal"></div>
+                <div class="road road-vertical"></div>
+                <div class="road road-diagonal"></div>
+                <div class="road-line line-a"></div>
+                <div class="road-line line-b"></div>
+                <div class="river"></div>
+
+                <div class="building b1"><span>MARKET</span></div>
+                <div class="building b2"><span>COMMUNITY<br>HALL</span></div>
+                <div class="building b3"><span>TRANSIT<br>CENTER</span></div>
+                <div class="building b4"><span>LIBRARY</span></div>
+
+                <div class="park">
+                    <span>CITY PARK</span>
+                    <i></i><i></i><i></i>
+                </div>
+
+                <div class="drain-label">DRAINAGE CHANNEL</div>
+                <div id="zoneMarkers"></div>
+
+                <div class="map-caption">
+                    <span class="map-pin">⌖</span>
+                    Illustrative layout · not a real geographic map
+                </div>
+            </div>
+
+            <p class="map-note">
+                Select a colored marker to view that zone's sensor readings.
+            </p>
+        </article>
+
+        <article class="panel priority-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">ACTION FIRST</p>
+                    <h3>Cleanup priority</h3>
+                </div>
+                <span class="small-badge">LIVE DEMO</span>
+            </div>
+
+            <div id="priorityList" class="priority-list">
+                <p class="muted">Loading zones…</p>
+            </div>
+        </article>
+
+    </section>
+
+    <section class="panel zones-panel" id="zones">
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">SENSOR TELEMETRY</p>
+                <h3>Zone readings</h3>
+            </div>
+
+            <span class="muted" id="zoneSubtext">
+                Waiting for readings…
+            </span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ZONE</th>
+                        <th>WASTE</th>
+                        <th>DRAINAGE</th>
+                        <th>BLOCKAGE</th>
+                        <th>HAZARD</th>
+                        <th>PRIORITY</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="zoneTable">
+                    <tr>
+                        <td colspan="7">Loading sensor data…</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ENVIRONMENTAL SENSOR MONITORING -->
+    <section class="panel sensor-panel" id="sensors">
+
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">ENVIRONMENTAL MONITORING</p>
+                <h3>Sensor monitoring</h3>
+            </div>
+
+            <span id="sensorMode" class="small-badge">CHECKING...</span>
+        </div>
+
+        <div class="sensor-toolbar">
+            <label for="sensorZone">Select monitoring zone</label>
+
+            <select id="sensorZone">
+                <option value="Z1">Z1 - Market Street</option>
+                <option value="Z2">Z2 - Temple Road</option>
+                <option value="Z3">Z3 - Bus Stand</option>
+                <option value="Z4">Z4 - River Drain</option>
+                <option value="Z5">Z5 - Park Avenue</option>
+            </select>
+        </div>
+
+        <div class="sensor-grid">
+
+            <article class="sensor-card water-card">
+                <span class="sensor-icon">🌊</span>
+                <p>WATER LEVEL</p>
+                <h2 id="waterValue">--%</h2>
+                <div class="sensor-track">
+                    <i id="waterBar"></i>
+                </div>
+                <small id="waterStatus">Waiting for data</small>
+            </article>
+
+            <article class="sensor-card waste-card">
+                <span class="sensor-icon">🗑️</span>
+                <p>WASTE LEVEL</p>
+                <h2 id="wasteValue">--%</h2>
+                <div class="sensor-track">
+                    <i id="wasteBar"></i>
+                </div>
+                <small id="wasteStatus">Waiting for data</small>
+            </article>
+
+            <article class="sensor-card temperature-card">
+                <span class="sensor-icon">🌡️</span>
+                <p>TEMPERATURE</p>
+                <h2 id="temperatureValue">--°C</h2>
+                <small>Temperature reading</small>
+            </article>
+
+            <article class="sensor-card humidity-card">
+                <span class="sensor-icon">💧</span>
+                <p>HUMIDITY</p>
+                <h2 id="humidityValue">--%</h2>
+                <small>Humidity reading</small>
+            </article>
+
+        </div>
+
+        <!-- HISTORICAL SENSOR GRAPHS -->
+        <div class="history-section">
+
+            <div class="history-heading">
+                <div>
+                    <p class="eyebrow">SENSOR ANALYTICS</p>
+                    <h3>Historical sensor readings</h3>
+                </div>
+                <span class="small-badge" id="historyMode">DEMO HISTORY</span>
+            </div>
+
+            <p class="muted history-description">
+                Sensor readings collected every 20 seconds for the selected zone.
+            </p>
+
+            <div class="history-grid">
+
+                <article class="history-card">
+                    <h4>🌊 Water Level</h4>
+                    <p>Percentage (%)</p>
+                    <div id="waterChart" class="chart-area">Waiting for readings...</div>
+                    <small id="waterChartMeta">No readings available</small>
+                </article>
+
+                <article class="history-card">
+                    <h4>🗑️ Waste Level</h4>
+                    <p>Percentage (%)</p>
+                    <div id="wasteChart" class="chart-area">Waiting for readings...</div>
+                    <small id="wasteChartMeta">No readings available</small>
+                </article>
+
+                <article class="history-card">
+                    <h4>🌡️ Temperature</h4>
+                    <p>Temperature (°C)</p>
+                    <div id="temperatureChart" class="chart-area">Waiting for readings...</div>
+                    <small id="temperatureChartMeta">No readings available</small>
+                </article>
+
+                <article class="history-card">
+                    <h4>💧 Humidity</h4>
+                    <p>Humidity (%)</p>
+                    <div id="humidityChart" class="chart-area">Waiting for readings...</div>
+                    <small id="humidityChartMeta">No readings available</small>
+                </article>
+
+            </div>
+        </div>
+
+        <div id="sensorAlert" class="sensor-alert" hidden></div>
+
+        <p class="muted sensor-footnote" id="sensorTimestamp">
+            Sensor readings will appear here.
+        </p>
+
+    </section>
+
+    <section class="bottom-grid" id="method">
+
+        <article class="panel method-panel">
+            <p class="eyebrow">SCORING ENGINE</p>
+            <h3>How priority is calculated</h3>
+
+            <div class="formula">
+                Score = 0.40W + 0.25D + 0.20B + 0.15H
+            </div>
+
+            <div class="weights">
+                <div>
+                    <span>Waste <b>40%</b></span>
+                    <div class="weight-track"><i style="width:40%"></i></div>
+                </div>
+
+                <div>
+                    <span>Drainage <b>25%</b></span>
+                    <div class="weight-track"><i style="width:25%"></i></div>
+                </div>
+
+                <div>
+                    <span>Blockage <b>20%</b></span>
+                    <div class="weight-track"><i style="width:20%"></i></div>
+                </div>
+
+                <div>
+                    <span>Hazard <b>15%</b></span>
+                    <div class="weight-track"><i style="width:15%"></i></div>
+                </div>
+            </div>
+
+            <p class="muted tiny">
+                W, D, B and H are normalized values from 0 to 100.
+                The weights follow the project seminar design.
+            </p>
+        </article>
+
+        <article class="panel detail-panel">
+            <p class="eyebrow">SELECTED LOCATION</p>
+            <h3 id="detailTitle">Choose a zone</h3>
+            <p class="muted" id="detailDescription">
+                Click a marker on the city map or a zone in the priority list.
+            </p>
+            <div id="detailMetrics" class="detail-metrics"></div>
+        </article>
+
+    </section>
+
+    <footer>
+        Post-Festival Urban Recovery System · Student prototype
+    </footer>
+
+</main>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+
+</body>
+</html>

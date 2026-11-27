@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff / Admin Login</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='portal.css') }}">
+
+    <style>
+        .password-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-container input {
+            width: 100%;
+            padding-right: 50px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 5px;
+        }
+    </style>
+</head>
+
+<body class="auth-bg">
+
+<main class="auth">
+
+    <a class="brand" href="/">♻ Urban Recovery</a>
+
+    <h1>Welcome back</h1>
+
+    <p class="muted">
+        Sign in to your admin or department workspace.
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+            <div class="alert {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="post">
+
+        <label>
+            Username
+            <input
+                type="text"
+                name="username"
+                required
+                autocomplete="username"
+                placeholder="Enter username">
+        </label>
+
+        <label>
+            Password
+
+            <div class="password-container">
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    required
+                    autocomplete="current-password"
+                    placeholder="Enter password">
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    id="togglePassword"
+                    aria-label="Show password"
+                    title="Show password">
+
+                    👁
+
+                </button>
+
+            </div>
+        </label>
+
+        <button type="submit" class="btn full">
+            Sign in
+        </button>
+
+    </form>
+
+    <p class="muted small">
+        Accounts are created by the system administrator.
+        Public users can report issues without logging in.
+    </p>
+
+</main>
+
+<script>
+    const passwordInput = document.getElementById("password");
+    const toggleButton = document.getElementById("togglePassword");
+
+    toggleButton.addEventListener("click", function () {
+
+        if (passwordInput.type === "password") {
+
+            passwordInput.type = "text";
+            toggleButton.textContent = "🙈";
+            toggleButton.setAttribute("aria-label", "Hide password");
+            toggleButton.title = "Hide password";
+
+        } else {
+
+            passwordInput.type = "password";
+            toggleButton.textContent = "👁";
+            toggleButton.setAttribute("aria-label", "Show password");
+            toggleButton.title = "Show password";
+
+        }
+
+    });
+</script>
+
+</body>
+</html>

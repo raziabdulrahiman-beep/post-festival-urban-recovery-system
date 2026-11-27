@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report an issue</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='portal.css') }}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+#issue-map{height:340px;width:100%;border-radius:12px;border:1px solid #dce3ed;margin:10px 0 8px}
+.location-actions{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.gps-status{font-size:13px;color:#526078;margin:8px 0}
+.coords{font-size:12px;color:#718096}
+.location-help{font-size:13px;color:#64738a}
+</style>
+</head>
+<body>
+<header class="nav"><a class="brand" href="/">♻ Urban Recovery</a><nav><a href="/">Home</a><a href="/track">Track report</a></nav></header>
+<main class="narrow">
+<a class="back" href="/">← Back to home</a><h1>Report a community issue</h1>
+<p class="muted">Share accurate details so the right department can respond.</p>
+{% with messages=get_flashed_messages(with_categories=true) %}{% for cat,msg in messages %}<div class="alert {{cat}}">{{msg}}</div>{% endfor %}{% endwith %}
+<form class="panel" method="post" enctype="multipart/form-data" id="report-form">
+<div class="form-grid">
+<label>Your name *<input name="name" required maxlength="100"></label>
+<label>Email *<input type="email" name="email" required maxlength="160"></label>
+<label>Phone / WhatsApp (optional)<input name="phone" placeholder="+91..." maxlength="30"></label>
+<label>Issue type *<select name="issue_type" required>{% for t in issue_types %}<option>{{t}}</option>{% endfor %}</select></label>
+<label>Zone *<select name="zone_id" id="zone-select" required>{% for z in zones %}<option value="{{z.id}}" data-lat="{{z.lat}}" data-lon="{{z.lon}}">{{z.id}} — {{z.name}}</option>{% endfor %}</select></label>
+<label>Exact location / landmark *<input name="location" required maxlength="180" placeholder="Street, landmark or nearby building"></label>
+</div>
+<section aria-label="Choose exact GPS location">
+<h3>Pin the exact issue location *</h3>
+<p class="location-help">Tap “Use my current location” or click anywhere on the map to place the pin. You can drag the pin to adjust it.</p>
+<div class="location-actions"><button type="button" class="btn" id="gps-button">Use my current location</button><button type="button" class="btn secondary" id="clear-pin">Clear pin</button></div>
+<div id="issue-map" role="application" aria-label="Map to select the issue location"></div>
+<div class="gps-status" id="gps-status" aria-live="polite">No location selected yet. A map pin is required before submitting.</div>
+<div class="coords" id="coords-display">Latitude: — | Longitude: —</div>
+<input type="hidden" name="latitude" id="latitude" required>
+<input type="hidden" name="longitude" id="longitude" required>
+</section>
+<label>Description *<textarea name="description" rows="5" required maxlength="2000" placeholder="Describe what happened and any safety concern..."></textarea></label>
+<label>Photo evidence (optional, max 5 MB)<input type="file" name="photo" accept=".png,.jpg,.jpeg,.webp"></label>
+<button class="btn">Submit report</button>
+</form>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+(function(){
+  const map = L.map('issue-map').setView([12.9716,77.5946], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+  let marker = null;
+  const latInput=document.getElementById('latitude');
+  const lonInput=document.getElementById('longitude');
+  const status=document.getElementById('gps-status');
+  const coords=document.getElementById('coords-display');
+  function setPin(lat,lon,message){
+    if(marker){marker.setLatLng([lat,lon]);}
+    else {marker=L.marker([lat,lon],{draggable:true}).addTo(map);
+      marker.on('dragend',function(){const p=marker.getLatLng();setPin(p.lat,p.lng,'Location pin adjusted.');});}
+    latInput.value=Number(lat).toFixed(7);
+    lonInput.value=Number(lon).toFixed(7);
+    coords.textContent='Latitude: '+latInput.value+' | Longitude: '+lonInput.value;
+    status.textContent=message || 'Location selected. You can drag the pin to adjust it.';
+  }
+  map.on('click',function(e){setPin(e.latlng.lat,e.latlng.lng,'Map location selected. Drag the pin to fine-tune it.');});
+  document.getElementById('gps-button').addEventListener('click',function(){
+    if(!navigator.geolocation){status.textContent='GPS is not supported by this browser. Click the map to place a pin.';return;}
+    status.textContent='Requesting location permission…';
+    navigator.geolocation.getCurrentPosition(function(pos){
+      const lat=pos.coords.latitude,lon=pos.coords.longitude;
+      map.setView([lat,lon],18);setPin(lat,lon,'Your current location was found. Check the pin and adjust if needed.');
+    },function(err){
+      let msg='Could not get your location. Please allow location access or click the map to place a pin.';
+      if(err.code===1) msg='Location permission was denied. Allow location access in your browser, or click the map to place a pin.';
+      if(err.code===2) msg='Your location is unavailable. Try again or click the map to place a pin.';
+      if(err.code===3) msg='Location request timed out. Try again or click the map to place a pin.';
+      status.textContent=msg;
+    },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  });
+  document.getElementById('clear-pin').addEventListener('click',function(){
+    if(marker){map.removeLayer(marker);marker=null;}
+    latInput.value='';lonInput.value='';coords.textContent='Latitude: — | Longitude: —';
+    status.textContent='Pin cleared. Select your location on the map before submitting.';
+  });
+  document.getElementById('zone-select').addEventListener('change',function(){
+    const o=this.options[this.selectedIndex];map.setView([Number(o.dataset.lat),Number(o.dataset.lon)],15);
+  });
+  document.getElementById('report-form').addEventListener('submit',function(e){
+    if(!latInput.value || !lonInput.value){e.preventDefault();status.textContent='Please use GPS or click the map to select the exact location.';document.getElementById('issue-map').scrollIntoView({behavior:'smooth'});}
+  });
+  setTimeout(()=>map.invalidateSize(),250);
+})();
+</script>
+</body></html>
